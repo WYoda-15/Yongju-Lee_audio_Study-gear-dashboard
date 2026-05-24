@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>스터디 장비 도감 & 대시보드</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Google Fonts Inter & Noto Sans KR -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              950: '#0B0F19',
+              900: '#111827',
+              800: '#1F2937',
+              700: '#374151',
+              glow: '#3B82F6',
+              neonGreen: '#10B981',
+              neonOrange: '#F59E0B',
+              neonRed: '#EF4444'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background-color: #0B0F19; color: #E5E7EB; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #111827; }
+    ::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4B5563; }
+    .vu-dot { height: 4px; width: 8px; border-radius: 1px; display: inline-block; margin-right: 2px; }
+  </style>
+</head>
+
+<body class="font-sans antialiased min-h-screen pb-16">
+
+  <header class="border-b border-gray-800 bg-studio-900 sticky top-0 z-50 backdrop-blur-md bg-opacity-95">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 bg-blue-600/20 text-blue-400 rounded-xl border border-blue-500/30 shadow-[0_0_15px_rgba(59,130,246,0.3)]">
+          <i class="fa-solid fa-sliders text-2xl animate-pulse"></i>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
+            AUDIO STUDY <span class="text-blue-500 text-sm font-bold bg-blue-500/10 px-2 py-0.5 rounded-md border border-blue-500/20">GEAR DICTIONARY</span>
+          </h1>
+          <p class="text-xs text-gray-400 mt-0.5">우리 스터디 멤버 장비 정보 & 자산 대시보드</p>
+        </div>
+      </div>
+
+      <div class="hidden lg:flex items-center gap-1 bg-black/40 p-2 rounded-lg border border-gray-800">
+        <span class="text-[10px] text-gray-500 font-mono mr-2">MONITOR VU</span>
+        <span class="vu-dot bg-green-500"></span><span class="vu-dot bg-green-500"></span><span class="vu-dot bg-green-500"></span>
+        <span class="vu-dot bg-green-500"></span><span class="vu-dot bg-green-500"></span><span class="vu-dot bg-green-500"></span>
+        <span class="vu-dot bg-yellow-500"></span><span class="vu-dot bg-yellow-500"></span><span class="vu-dot bg-red-500"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div class="bg-studio-900 p-5 rounded-2xl border border-gray-800 flex items-center justify-between hover:border-blue-500/30 transition-all duration-300">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">등록 스터디원</span>
+          <h3 class="text-3xl font-black mt-1 text-white" id="stat-total-members">0명</h3>
+          <p class="text-xs text-blue-400 mt-1"><i class="fa-solid fa-users mr-1"></i>액티브 멤버 프로필</p>
+        </div>
+        <div class="p-3 bg-gray-800/50 rounded-xl text-gray-400">
+          <i class="fa-solid fa-user-group text-2xl text-blue-400"></i>
+        </div>
+      </div>
+
+      <div class="bg-studio-900 p-5 rounded-2xl border border-gray-800 flex items-center justify-between hover:border-blue-500/30 transition-all duration-300">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">등록 장비 총합</span>
+          <h3 class="text-3xl font-black mt-1 text-white" id="stat-total-gear">0개</h3>
+          <p class="text-xs text-purple-400 mt-1"><i class="fa-solid fa-circle-check mr-1"></i>정밀 레퍼런스 모니터링</p>
+        </div>
+        <div class="p-3 bg-gray-800/50 rounded-xl text-gray-400">
+          <i class="fa-solid fa-guitar text-2xl text-purple-400"></i>
+        </div>
+      </div>
+
+      <div class="bg-studio-900 p-5 rounded-2xl border border-gray-800 flex items-center justify-between hover:border-blue-500/30 transition-all duration-300 relative overflow-hidden group">
+        <div class="absolute inset-y-0 right-0 w-1 bg-yellow-500"></div>
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">최다 선호 브랜드</span>
+          <h3 class="text-2xl font-black mt-1 text-yellow-500" id="stat-top-brand">로딩 중...</h3>
+          <p class="text-[10px] text-gray-400 mt-1" id="stat-top-brand-count">총 0개 기기 등록됨</p>
+        </div>
+        <div class="p-3 bg-yellow-500/10 rounded-xl text-yellow-500">
+          <i class="fa-solid fa-crown text-2xl"></i>
+        </div>
+      </div>
+
+      <div class="bg-studio-900 p-5 rounded-2xl border border-gray-800 flex items-center justify-between hover:border-blue-500/30 transition-all duration-300">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">추정 장비 총자산 (참고)</span>
+          <h3 class="text-2xl font-black mt-1 text-emerald-400" id="stat-total-value">₩0</h3>
+          <p class="text-[10px] text-gray-500 mt-1 font-sans">실거래 중고가 및 정품 시가 혼합 산정</p>
+        </div>
+        <div class="p-3 bg-emerald-500/10 rounded-xl text-emerald-400">
+          <i class="fa-solid fa-won-sign text-2xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="bg-studio-900 p-6 rounded-2xl border border-gray-800 mb-8">
+      <div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
+
+        <div class="flex p-1 bg-studio-950 rounded-xl border border-gray-800 self-start overflow-x-auto max-w-full">
+          <button onclick="switchTab('table')" id="tab-table" class="px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-200 bg-blue-600 text-white shadow-lg shadow-blue-500/20 whitespace-nowrap">
+            <i class="fa-solid fa-table mr-1.5"></i>엑셀형 테이블 뷰
+          </button>
+          <button onclick="switchTab('member')" id="tab-member" class="px-5 py-2.5 rounded-lg text-sm font-bold text-gray-400 hover:text-white transition-all duration-200 whitespace-nowrap">
+            <i class="fa-solid fa-users mr-1.5"></i>멤버별 장비 카드
+          </button>
+          <button onclick="switchTab('category')" id="tab-category" class="px-5 py-2.5 rounded-lg text-sm font-bold text-gray-400 hover:text-white transition-all duration-200 whitespace-nowrap">
+            <i class="fa-solid fa-layer-group mr-1.5"></i>장비 유형별 보기
+          </button>
+          <button onclick="switchTab('stats')" id="tab-stats" class="px-5 py-2.5 rounded-lg text-sm font-bold text-gray-400 hover:text-white transition-all duration-200 whitespace-nowrap">
+            <i class="fa-solid fa-chart-simple mr-1.5"></i>브랜드 분포 & 통계
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2 flex-1 max-w-xl justify-end">
+          <div class="relative w-full">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+            <input type="text" id="search-input" oninput="handleSearch()" placeholder="멤버, 오인페, 스피커, 헤드폰 브랜드 검색..." class="w-full pl-10 pr-4 py-2.5 bg-studio-950 rounded-xl border border-gray-800 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors">
+          </div>
+          <button onclick="resetFilters()" class="px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-sm font-semibold rounded-xl text-gray-300 transition-colors whitespace-nowrap">
+            <i class="fa-solid fa-rotate-right mr-1.5"></i>초기화
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-gray-800/60" id="brand-filters-container">
+        <span class="text-xs font-semibold text-gray-500 mr-2">인기 브랜드 퀵클릭:</span>
+      </div>
+    </div>
+
+    <!-- Views -->
+    <div id="view-table" class="bg-studio-900 border border-gray-800 rounded-2xl mb-8 overflow-hidden">
+      <div class="p-4 bg-studio-950 border-b border-gray-800 flex flex-col sm:flex-row justify-between items-center gap-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-xs font-bold text-gray-300 uppercase tracking-wider">엑셀식 빠른 장비 목록</span>
+        </div>
+        <button onclick="openTableCopyModal()" class="px-4 py-2 bg-emerald-600/20 hover:bg-emerald-500 text-emerald-400 hover:text-white border border-emerald-500/30 hover:border-emerald-500 rounded-xl text-xs font-bold transition-all duration-200 shadow-md flex items-center gap-1.5">
+          <i class="fa-regular fa-copy"></i> 표 전체 선택 복사하기
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-gray-800 bg-studio-950/50 text-xs font-bold text-gray-400 uppercase tracking-wider">
+              <th class="p-4 text-center whitespace-nowrap w-[150px]">사용자 이름</th>
+              <th class="p-4 whitespace-nowrap w-[100px]">장비 구분</th>
+              <th class="p-4 whitespace-nowrap w-[150px]">브랜드</th>
+              <th class="p-4 whitespace-nowrap">모델명 (장비명)</th>
+              <th class="p-4 text-right whitespace-nowrap w-[150px]">2026 기준 시가</th>
+              <th class="p-4 text-center whitespace-nowrap w-[100px]">상세정보</th>
+            </tr>
+          </thead>
+          <tbody id="table-body" class="divide-y divide-gray-800 text-sm text-gray-300"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="view-member" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+    <div id="view-category" class="hidden space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-studio-900 rounded-2xl border border-gray-800 p-6">
+          <h3 class="text-lg font-black text-white border-b border-gray-800 pb-3 flex items-center justify-between">
+            <span class="flex items-center gap-2"><i class="fa-solid fa-circle-nodes text-blue-500"></i>오디오 인터페이스</span>
+            <span class="text-xs bg-blue-500/10 text-blue-400 px-2.5 py-1 rounded-full border border-blue-500/20" id="count-interface">0개</span>
+          </h3>
+          <div class="mt-4 space-y-3 max-h-[500px] overflow-y-auto pr-2" id="list-interfaces"></div>
+        </div>
+
+        <div class="bg-studio-900 rounded-2xl border border-gray-800 p-6">
+          <h3 class="text-lg font-black text-white border-b border-gray-800 pb-3 flex items-center justify-between">
+            <span class="flex items-center gap-2"><i class="fa-solid fa-volume-high text-yellow-500"></i>모니터 스피커</span>
+            <span class="text-xs bg-yellow-500/10 text-yellow-400 px-2.5 py-1 rounded-full border border-yellow-500/20" id="count-speakers">0개</span>
+          </h3>
+          <div class="mt-4 space-y-3 max-h-[500px] overflow-y-auto pr-2" id="list-speakers"></div>
+        </div>
+
+        <div class="bg-studio-900 rounded-2xl border border-gray-800 p-6">
+          <h3 class="text-lg font-black text-white border-b border-gray-800 pb-3 flex items-center justify-between">
+            <span class="flex items-center gap-2"><i class="fa-solid fa-headphones text-purple-500"></i>헤드폰 / 이어폰</span>
+            <span class="text-xs bg-purple-500/10 text-purple-400 px-2.5 py-1 rounded-full border border-purple-500/20" id="count-headphones">0개</span>
+          </h3>
+          <div class="mt-4 space-y-3 max-h-[500px] overflow-y-auto pr-2" id="list-headphones"></div>
+        </div>
+
+        <div class="bg-studio-900 rounded-2xl border border-gray-800 p-6">
+          <h3 class="text-lg font-black text-white border-b border-gray-800 pb-3 flex items-center justify-between">
+            <span class="flex items-center gap-2"><i class="fa-solid fa-diagram-project text-emerald-500"></i>컨버터 / 기타</span>
+            <span class="text-xs bg-emerald-500/10 text-emerald-400 px-2.5 py-1 rounded-full border border-emerald-500/20" id="count-converters">0개</span>
+          </h3>
+          <div class="mt-4 space-y-3 max-h-[500px] overflow-y-auto pr-2" id="list-converters"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-stats" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-studio-900 p-6 rounded-2xl border border-gray-800 flex flex-col items-center">
+          <h4 class="text-sm font-bold text-gray-300 mb-4 text-center w-full flex items-center justify-center gap-2">
+            <i class="fa-solid fa-chart-pie text-blue-500"></i>오인페 브랜드 비율
+          </h4>
+          <div class="w-full max-w-[280px] h-[280px] relative"><canvas id="interfaceBrandChart"></canvas></div>
+        </div>
+
+        <div class="bg-studio-900 p-6 rounded-2xl border border-gray-800 flex flex-col items-center">
+          <h4 class="text-sm font-bold text-gray-300 mb-4 text-center w-full flex items-center justify-center gap-2">
+            <i class="fa-solid fa-chart-pie text-yellow-500"></i>스피커 브랜드 비율
+          </h4>
+          <div class="w-full max-w-[280px] h-[280px] relative"><canvas id="speakerBrandChart"></canvas></div>
+        </div>
+
+        <div class="bg-studio-900 p-6 rounded-2xl border border-gray-800 flex flex-col items-center">
+          <h4 class="text-sm font-bold text-gray-300 mb-4 text-center w-full flex items-center justify-center gap-2">
+            <i class="fa-solid fa-chart-pie text-purple-500"></i>헤드폰 브랜드 비율
+          </h4>
+          <div class="w-full max-w-[280px] h-[280px] relative"><canvas id="headphoneBrandChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modals / Toast (원본 유지) -->
+  <div id="info-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden px-4">
+    <div class="bg-studio-900 border border-gray-800 max-w-md w-full rounded-2xl p-6 relative">
+      <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors text-lg">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <div id="copy-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center hidden px-4">
+    <div class="bg-studio-900 border border-gray-800 max-w-md w-full rounded-2xl p-6 relative">
+      <button onclick="closeCopyModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors text-lg">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center gap-2.5 mb-2">
+        <div class="p-2 bg-blue-500/10 rounded-lg text-blue-400">
+          <i class="fa-regular fa-copy text-lg"></i>
+        </div>
+        <h3 class="text-lg font-black text-white" id="copy-modal-title">장비 정보 선택 복사</h3>
+      </div>
+      <p class="text-xs text-gray-400 mb-4" id="copy-modal-desc">원하는 항목만 체크하면 아래에 실시간 미리보기가 구성됩니다.</p>
+
+      <div class="space-y-2.5 bg-studio-950 p-4 rounded-xl border border-gray-800 mb-4 font-sans">
+        <label class="flex items-center gap-3 cursor-pointer select-none">
+          <input type="checkbox" id="copy-opt-name" checked onchange="updateCopyPreview()" class="w-4 h-4 rounded border-gray-800 text-blue-600 focus:ring-blue-500 focus:ring-offset-0 bg-studio-900">
+          <span class="text-sm font-semibold text-gray-300">사람 이름 포함</span>
+        </label>
+        <label class="flex items-center gap-3 cursor-pointer select-none">
+          <input type="checkbox" id="copy-opt-gear" checked onchange="updateCopyPreview()" class="w-4 h-4 rounded border-gray-800 text-blue-600 focus:ring-blue-500 focus:ring-offset-0 bg-studio-900">
+          <span class="text-sm font-semibold text-gray-300">장비 종류 및 브랜드/모델명 포함</span>
+        </label>
+        <label class="flex items-center gap-3 cursor-pointer select-none">
+          <input type="checkbox" id="copy-opt-price" checked onchange="updateCopyPreview()" class="w-4 h-4 rounded border-gray-800 text-blue-600 focus:ring-blue-500 focus:ring-offset-0 bg-studio-900">
+          <span class="text-sm font-semibold text-gray-300">장비 가격 포함</span>
+        </label>
+      </div>
+
+      <div class="mb-5">
+        <span class="text-xs font-bold text-gray-500 uppercase block mb-1">복사 내용 미리보기</span>
+        <pre id="copy-preview" class="p-3 bg-black/40 rounded-xl border border-gray-800 text-xs font-mono text-gray-300 max-h-40 overflow-y-auto whitespace-pre-wrap break-all leading-relaxed"></pre>
+      </div>
+
+      <button onclick="executeCopy()" class="w-full py-3 bg-blue-600 hover:bg-blue-500 text-sm font-bold text-white rounded-xl shadow-lg shadow-blue-500/20 transition-all flex items-center justify-center gap-2">
+        <i class="fa-solid fa-check"></i> 클립보드에 복사하기
+      </button>
+
+      <div id="copy-toast" class="hidden mt-3 text-center text-xs text-emerald-400 font-semibold">
+        <i class="fa-solid fa-circle-check mr-1"></i> 클립보드 복사 완료!
+      </div>
+    </div>
+  </div>
+
+  <div id="global-toast" class="fixed bottom-6 right-6 z-[9999] bg-studio-900 border border-emerald-500/40 text-white px-5 py-3.5 rounded-2xl shadow-2xl transition-all duration-300 transform translate-y-10 opacity-0 pointer-events-none flex items-center gap-2.5">
+    <div class="p-1 bg-emerald-500/10 text-emerald-400 rounded-lg">
+      <i class="fa-solid fa-circle-check text-lg"></i>
+    </div>
+    <div><p id="global-toast-msg" class="text-xs font-semibold text-gray-200"></p></div>
+  </div>
+
+  <script>
+    // ===== 게시용 설정 =====
+    const DATA_URL = "./gear-data.json";
+
+    // ===== 상태 =====
+    let gearDatabase = [];
+    let currentTab = 'table';
+    let searchQuery = '';
+    let selectedBrandFilter = null;
+    let chartInstances = {};
+    let activeCopyMember = null;
+    let copyScope = 'all';
+
+    // ===== 유틸 =====
+    function formatKRW(val) {
+      return new Intl.NumberFormat('ko-KR', { style: 'currency', currency: 'KRW' }).format(val).replace('KRW', '₩').trim();
+    }
+
+    function showToastMessage(msg) {
+      const toast = document.getElementById('global-toast');
+      const toastMsg = document.getElementById('global-toast-msg');
+      toastMsg.innerText = msg;
+      toast.classList.remove('translate-y-10', 'opacity-0', 'pointer-events-none');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-10', 'opacity-0', 'pointer-events-none');
+      }, 3500);
+    }
+
+    async function loadGearData() {
+      try {
+        const res = await fetch(DATA_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error(`Data fetch failed: ${res.status}`);
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error("Invalid data format");
+        gearDatabase = data;
+      } catch (e) {
+        console.error(e);
+        gearDatabase = [];
+        showToastMessage("데이터를 불러오지 못했습니다. gear-data.json을 확인해 주세요.");
+      }
+    }
+
+    function getCategoryBadge(cat) {
+      switch(cat) {
+        case '오인페': return 'bg-blue-500/10 text-blue-400 border border-blue-500/20';
+        case '스피커': return 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/20';
+        case '헤드폰': return 'bg-purple-500/10 text-purple-400 border border-purple-500/20';
+        case '컨버터': return 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+        default: return 'bg-gray-500/10 text-gray-400 border border-gray-500/20';
+      }
+    }
+
+    function getCategoryIcon(cat) {
+      switch(cat) {
+        case '오인페': return 'fa-circle-nodes';
+        case '스피커': return 'fa-volume-high';
+        case '헤드폰': return 'fa-headphones';
+        case '컨버터': return 'fa-diagram-project';
+        default: return 'fa-plug';
+      }
+    }
+
+    // ===== 통계 =====
+    function calculateStats() {
+      let totalGear = 0;
+      let totalValue = 0;
+      const brandCounts = {};
+
+      gearDatabase.forEach(member => {
+        member.gear.forEach(g => {
+          totalGear++;
+          totalValue += g.price;
+          brandCounts[g.brand] = (brandCounts[g.brand] || 0) + 1;
+        });
+      });
+
+      const sortedBrands = Object.entries(brandCounts).sort((a, b) => b[1] - a[1]);
+      const topBrandName = sortedBrands[0] ? sortedBrands[0][0] : '-';
+      const topBrandCount = sortedBrands[0] ? sortedBrands[0][1] : 0;
+
+      document.getElementById('stat-total-members').innerText = `${gearDatabase.length}명`;
+      document.getElementById('stat-total-gear').innerText = `${totalGear}개`;
+      document.getElementById('stat-top-brand').innerText = topBrandName;
+      document.getElementById('stat-top-brand-count').innerText = `총 ${topBrandCount}개 장비 등록됨`;
+      document.getElementById('stat-total-value').innerText = formatKRW(totalValue);
+    }
+
+    // ===== 필터/검색 =====
+    function initBrandFilters() {
+      const container = document.getElementById('brand-filters-container');
+      const promptSpan = container.firstElementChild;
+      container.innerHTML = '';
+      container.appendChild(promptSpan);
+
+      const counts = {};
+      gearDatabase.forEach(member => member.gear.forEach(g => counts[g.brand] = (counts[g.brand] || 0) + 1));
+      const topBrands = Object.entries(counts).sort((a,b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
+
+      topBrands.forEach(brand => {
+        const btn = document.createElement('button');
+        btn.className = `px-3 py-1 rounded-full text-xs font-semibold border transition-all duration-200 ${
+          selectedBrandFilter === brand
+            ? 'bg-blue-600 text-white border-blue-500'
+            : 'bg-gray-800 text-gray-300 border-gray-700 hover:border-gray-500'
+        }`;
+        btn.innerHTML = `${brand} <span class="opacity-60 text-[10px] ml-1">${counts[brand]}</span>`;
+        btn.onclick = () => selectBrandFilter(brand);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectBrandFilter(brand) {
+      selectedBrandFilter = (selectedBrandFilter === brand) ? null : brand;
+      initBrandFilters();
+      renderAll();
+    }
+
+    function handleSearch() {
+      searchQuery = document.getElementById('search-input').value.toLowerCase();
+      renderAll();
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      searchQuery = '';
+      selectedBrandFilter = null;
+      initBrandFilters();
+      renderAll();
+    }
+
+    // ===== 렌더링(테이블/카드/카테고리/차트) =====
+    function renderTable() {
+      const tbody = document.getElementById('table-body');
+      tbody.innerHTML = '';
+      let shownCount = 0;
+
+      gearDatabase.forEach(member => {
+        const matchingGears = member.gear.filter(g => {
+          const matchesSearch =
+            member.name.toLowerCase().includes(searchQuery) ||
+            g.brand.toLowerCase().includes(searchQuery) ||
+            g.model.toLowerCase().includes(searchQuery) ||
+            g.category.includes(searchQuery);
+          const matchesBrand = !selectedBrandFilter || g.brand === selectedBrandFilter;
+          return matchesSearch && matchesBrand;
+        });
+
+        if (matchingGears.length === 0) return;
+        const rowspanValue = matchingGears.length;
+
+        matchingGears.forEach((g, index) => {
+          shownCount++;
+          const tr = document.createElement('tr');
+          const isLastOfMember = index === rowspanValue - 1;
+          tr.className = `hover:bg-blue-950/20 transition-colors ${isLastOfMember ? 'border-b border-gray-700' : 'border-b border-gray-800/30'}`;
+
+          let nameTdHtml = '';
+          if (index === 0) {
+            nameTdHtml = `
+              <td class="p-3 font-bold text-white whitespace-nowrap text-center align-middle border-r border-gray-800 bg-studio-950/40 relative" rowspan="${rowspanValue}">
+                <div class="flex flex-col items-center justify-center gap-1.5 py-2 px-1">
+                  <div class="w-7 h-7 rounded-full bg-blue-600/10 text-blue-400 flex items-center justify-center border border-blue-500/20">
+                    <i class="fa-regular fa-user text-[11px]"></i>
+                  </div>
+                  <span class="text-sm tracking-wide font-black text-white block">${member.name}</span>
+                </div>
+              </td>
+            `;
+          }
+
+          tr.innerHTML = `
+            ${nameTdHtml}
+            <td class="p-3 whitespace-nowrap">
+              <span class="text-[10px] px-2 py-0.5 rounded ${getCategoryBadge(g.category)} font-bold block text-center max-w-[80px]">${g.category}</span>
+            </td>
+            <td class="p-3 text-xs uppercase font-extrabold text-gray-400 whitespace-nowrap">${g.brand}</td>
+            <td class="p-3 text-sm text-gray-200 font-bold break-words whitespace-normal leading-relaxed">${g.model}</td>
+            <td class="p-3 text-right text-gray-400 font-mono font-medium whitespace-nowrap text-xs">${formatKRW(g.price)}</td>
+            <td class="p-3 text-center whitespace-nowrap">
+              <button onclick="openModal('${member.name}', '${g.category}', '${g.brand}', '${g.model}', '${g.price}', '${(g.desc || '').replaceAll("'", "\\'")}')" class="px-2.5 py-1 bg-blue-600/10 hover:bg-blue-600 border border-blue-500/20 hover:border-blue-500 text-blue-400 hover:text-white text-[11px] font-bold rounded-lg transition-all">
+                <i class="fa-solid fa-circle-info mr-1"></i>상세
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      });
+
+      if (shownCount === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="p-12 text-center text-gray-500">
+              <i class="fa-solid fa-triangle-exclamation text-2xl mb-2.5 block text-gray-600"></i>
+              <span class="text-sm">검색 조건에 일치하는 장비 데이터가 없습니다.</span>
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    function renderMembers() {
+      const container = document.getElementById('view-member');
+      container.innerHTML = '';
+
+      gearDatabase.forEach(member => {
+        let matchesSearch = member.name.toLowerCase().includes(searchQuery);
+        let matchesBrand = !selectedBrandFilter;
+
+        member.gear.forEach(g => {
+          const match = g.brand.toLowerCase().includes(searchQuery) || g.model.toLowerCase().includes(searchQuery) || g.category.includes(searchQuery);
+          if (match) matchesSearch = true;
+          if (selectedBrandFilter && g.brand === selectedBrandFilter) matchesBrand = true;
+        });
+
+        if (!matchesSearch || !matchesBrand) return;
+
+        const totalCost = member.gear.reduce((acc, cur) => acc + cur.price, 0);
+        const card = document.createElement('div');
+        card.className = "bg-studio-900 rounded-2xl border border-gray-800 p-5 hover:border-blue-500/40 transition-all duration-300 relative group flex flex-col justify-between";
+
+        let gearHTML = '';
+        member.gear.forEach(g => {
+          const isBrandMatch = selectedBrandFilter && g.brand === selectedBrandFilter;
+          gearHTML += `
+            <div onclick="openModal('${member.name}', '${g.category}', '${g.brand}', '${g.model}', '${g.price}', '${(g.desc || '').replaceAll("'", "\\'")}')" class="p-3 bg-studio-950/80 rounded-xl border ${isBrandMatch ? 'border-blue-500 bg-blue-500/5' : 'border-gray-800 hover:border-gray-700'} cursor-pointer transition-colors flex justify-between items-start gap-3">
+              <div class="flex items-start gap-2.5 flex-1 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-gray-900 flex items-center justify-center text-gray-400 shrink-0 mt-0.5">
+                  <i class="fa-solid ${getCategoryIcon(g.category)} text-xs"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <span class="text-[10px] uppercase font-bold text-gray-500 block leading-tight">${g.brand}</span>
+                  <span class="text-xs font-bold text-gray-200 block break-words whitespace-normal">${g.model}</span>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-xs font-semibold text-gray-400 block">${formatKRW(g.price)}</span>
+                <span class="text-[9px] ${getCategoryBadge(g.category)} px-1.5 py-0.5 rounded inline-block mt-1">${g.category}</span>
+              </div>
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <div>
+            <div class="flex justify-between items-start mb-4">
+              <div><h4 class="text-base font-black text-white"><i class="fa-regular fa-user text-gray-500 text-sm mr-1.5"></i>${member.name}</h4></div>
+              <div class="text-right">
+                <span class="text-[10px] text-gray-500 block font-mono">EST. ASSET</span>
+                <span class="text-sm font-bold text-emerald-400 font-mono">${formatKRW(totalCost)}</span>
+              </div>
+            </div>
+            <div class="space-y-2.5">${gearHTML}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderCategories() {
+      const lists = {
+        '오인페': { element: document.getElementById('list-interfaces'), count: 0 },
+        '스피커': { element: document.getElementById('list-speakers'), count: 0 },
+        '헤드폰': { element: document.getElementById('list-headphones'), count: 0 },
+        '컨버터': { element: document.getElementById('list-converters'), count: 0 }
+      };
+      Object.values(lists).forEach(o => o.element.innerHTML = '');
+
+      gearDatabase.forEach(member => {
+        member.gear.forEach(g => {
+          const matchesSearch = g.brand.toLowerCase().includes(searchQuery) || g.model.toLowerCase().includes(searchQuery) || member.name.toLowerCase().includes(searchQuery);
+          const matchesBrand = !selectedBrandFilter || g.brand === selectedBrandFilter;
+          if (!matchesSearch || !matchesBrand) return;
+
+          const listObj = lists[g.category];
+          if (!listObj) return;
+          listObj.count++;
+
+          const row = document.createElement('div');
+          row.className = "flex justify-between items-start gap-3 p-3 bg-studio-950/60 rounded-xl border border-gray-800 hover:border-gray-700 transition-all duration-200";
+          row.innerHTML = `
+            <div class="flex items-start gap-3 flex-1 min-w-0">
+              <div class="p-2 bg-studio-900 rounded-lg text-gray-400 shrink-0 mt-0.5">
+                <i class="fa-solid ${getCategoryIcon(g.category)} text-xs text-blue-400"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <span class="text-[9px] uppercase font-bold text-gray-500 block leading-tight">${g.brand}</span>
+                <span class="text-xs font-bold text-white block break-words whitespace-normal">${g.model}</span>
+                <span class="text-[10px] text-gray-400 block mt-0.5"><i class="fa-regular fa-user mr-1 text-[8px]"></i>유저: ${member.name}</span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-xs font-semibold text-gray-400 block">${formatKRW(g.price)}</span>
+              <button onclick="openModal('${member.name}', '${g.category}', '${g.brand}', '${g.model}', '${g.price}', '${(g.desc || '').replaceAll("'", "\\'")}')" class="text-[9px] text-blue-400 hover:underline mt-1 inline-block font-sans">상세보기</button>
+            </div>
+          `;
+          listObj.element.appendChild(row);
+        });
+      });
+
+      document.getElementById('count-interface').innerText = `${lists['오인페'].count}개`;
+      document.getElementById('count-speakers').innerText = `${lists['스피커'].count}개`;
+      document.getElementById('count-headphones').innerText = `${lists['헤드폰'].count}개`;
+      document.getElementById('count-converters').innerText = `${lists['컨버터'].count}개`;
+    }
+
+    function renderCharts() {
+      if (chartInstances.interface) chartInstances.interface.destroy();
+      if (chartInstances.speaker) chartInstances.speaker.destroy();
+      if (chartInstances.headphone) chartInstances.headphone.destroy();
+
+      const counts = { '오인페': {}, '스피커': {}, '헤드폰': {} };
+      gearDatabase.forEach(m => m.gear.forEach(g => {
+        if (counts[g.category]) counts[g.category][g.brand] = (counts[g.category][g.brand] || 0) + 1;
+      }));
+
+      const prep = (obj) => {
+        const sorted = Object.entries(obj).sort((a,b)=>b[1]-a[1]);
+        return { labels: sorted.map(x=>x[0]), data: sorted.map(x=>x[1]) };
+      };
+
+      const uiColors = ['#3B82F6','#10B981','#F59E0B','#EF4444','#8B5CF6','#EC4899','#14B8A6','#F43F5E','#6366F1'];
+
+      const config = (labelData) => ({
+        type: 'doughnut',
+        data: {
+          labels: labelData.labels,
+          datasets: [{ data: labelData.data, backgroundColor: uiColors.slice(0, labelData.labels.length), borderColor: '#111827', borderWidth: 2 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: '#9CA3AF', font: { size: 10, family: 'Inter' }, boxWidth: 10 } } }
+        }
+      });
+
+      chartInstances.interface = new Chart(document.getElementById('interfaceBrandChart').getContext('2d'), config(prep(counts['오인페'])));
+      chartInstances.speaker = new Chart(document.getElementById('speakerBrandChart').getContext('2d'), config(prep(counts['스피커'])));
+      chartInstances.headphone = new Chart(document.getElementById('headphoneBrandChart').getContext('2d'), config(prep(counts['헤드폰'])));
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['table','member','category','stats'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const view = document.getElementById(`view-${t}`);
+        if (t === tab) {
+          btn.className = "px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-200 bg-blue-600 text-white shadow-lg shadow-blue-500/20 whitespace-nowrap";
+          view.classList.remove('hidden');
+          if (t === 'member') view.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6";
+        } else {
+          btn.className = "px-5 py-2.5 rounded-lg text-sm font-bold text-gray-400 hover:text-white transition-all duration-200 whitespace-nowrap";
+          view.classList.add('hidden');
+          if (t === 'member') view.className = "hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6";
+        }
+      });
+      if (tab === 'stats') setTimeout(renderCharts, 50);
+    }
+
+    function openModal(user, category, brand, model, price, desc) {
+      const modal = document.getElementById('info-modal');
+      const content = document.getElementById('modal-content');
+      content.innerHTML = `
+        <div class="flex items-start gap-3 mb-4">
+          <div class="w-12 h-12 bg-gray-800 rounded-xl flex items-center justify-center text-blue-400 text-lg border border-gray-700 shrink-0">
+            <i class="fa-solid ${getCategoryIcon(category)}"></i>
+          </div>
+          <div>
+            <span class="text-[10px] uppercase font-bold text-gray-500 block">${brand}</span>
+            <h4 class="text-base font-bold text-white break-words">${model}</h4>
+          </div>
+        </div>
+        <div class="space-y-4 text-sm font-sans">
+          <div class="bg-studio-950 p-3 rounded-xl border border-gray-800 flex justify-between">
+            <span class="text-gray-400 font-semibold">사용자</span>
+            <span class="text-white font-bold"><i class="fa-regular fa-user mr-1 text-xs"></i>${user}</span>
+          </div>
+          <div class="bg-studio-950 p-3 rounded-xl border border-gray-800 flex justify-between">
+            <span class="text-gray-400 font-semibold">장비 카테고리</span>
+            <span class="px-2 py-0.5 rounded text-xs ${getCategoryBadge(category)}">${category}</span>
+          </div>
+          <div class="bg-studio-950 p-3 rounded-xl border border-gray-800 flex justify-between">
+            <span class="text-gray-400 font-semibold">시세 적용</span>
+            <span class="text-emerald-400 font-black">${formatKRW(parseInt(price,10))}</span>
+          </div>
+          <div class="p-3 bg-blue-500/5 rounded-xl border border-blue-500/20">
+            <span class="text-xs text-blue-400 font-bold block mb-1">장비 설명</span>
+            <p class="text-xs text-gray-300 leading-relaxed">${desc || '-'}</p>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
+    function closeModal(){ document.getElementById('info-modal').classList.add('hidden'); }
+
+    // 복사 기능(원본에서 가져온 핵심만 유지)
+    function openTableCopyModal(){ copyScope='all'; document.getElementById('copy-modal').classList.remove('hidden'); updateCopyPreview(); }
+    function closeCopyModal(){ document.getElementById('copy-modal').classList.add('hidden'); document.getElementById('copy-toast').classList.add('hidden'); }
+    function updateCopyPreview(){
+      const optName = document.getElementById('copy-opt-name').checked;
+      const optGear = document.getElementById('copy-opt-gear').checked;
+      const optPrice = document.getElementById('copy-opt-price').checked;
+      document.getElementById('copy-preview').innerText = generateAllCopyText(optName,optGear,optPrice) || "(복사할 항목을 하나 이상 선택해 주세요)";
+    }
+    function generateAllCopyText(optName,optGear,optPrice){
+      let blocks=[];
+      gearDatabase.forEach(member=>{
+        const matchingGears = member.gear.filter(g=>{
+          const matchesSearch =
+            member.name.toLowerCase().includes(searchQuery) ||
+            g.brand.toLowerCase().includes(searchQuery) ||
+            g.model.toLowerCase().includes(searchQuery) ||
+            g.category.includes(searchQuery);
+          const matchesBrand = !selectedBrandFilter || g.brand===selectedBrandFilter;
+          return matchesSearch && matchesBrand;
+        });
+        if(matchingGears.length===0) return;
+
+        let lines=[];
+        if(optName) lines.push(`[${member.name}]`);
+        matchingGears.forEach(g=>{
+          let gearLine="- ";
+          if(optGear){
+            gearLine += `${g.category}: ${g.brand} ${g.model}`;
+            if(optPrice) gearLine += ` (${formatKRW(g.price)})`;
+          } else if(optPrice){
+            gearLine += `${g.category} 가격: ${formatKRW(g.price)}`;
+          }
+          if(optGear || optPrice) lines.push(gearLine);
+        });
+        if(lines.length>0) blocks.push(lines.join("\n"));
+      });
+      return blocks.join("\n-------------------------------------------------\n");
+    }
+    function executeCopy(){
+      const text = document.getElementById('copy-preview').innerText;
+      if(!text || text.startsWith("(")){ showToastMessage("복사할 데이터가 없습니다."); return; }
+      const ta=document.createElement("textarea");
+      ta.value=text; ta.style.position="fixed"; document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      try{
+        document.execCommand('copy');
+        document.getElementById('copy-toast').classList.remove('hidden');
+        showToastMessage("클립보드에 복사했습니다.");
+      }catch(e){ console.error(e); }
+      document.body.removeChild(ta);
+    }
+
+    function renderAll(){ renderTable(); renderMembers(); renderCategories(); }
+
+    window.addEventListener('keydown',(e)=>{ if(e.key==='Escape'){ closeModal(); closeCopyModal(); } });
+
+    window.onload = async function(){
+      await loadGearData();
+      calculateStats();
+      initBrandFilters();
+      renderAll();
+
+      const isMobile = window.matchMedia("(max-width: 768px)").matches;
+      switchTab(isMobile ? 'member' : 'table');
+    };
+  </script>
+</body>
+</html>
